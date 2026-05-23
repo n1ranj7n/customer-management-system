@@ -1,0 +1,30 @@
+# ===========================================================
+# Customer Management System - Backend Configuration (template)
+# ===========================================================
+# Copy this file to application.properties and set the password
+# to match your local MySQL credentials.
+#
+#     cp application.properties.example application.properties
+#
+# The real application.properties is git-ignored so your password
+# never gets committed. Default assumes root / root on localhost.
+# ===========================================================
+
+spring.application.name=customer-management-system
+server.port=8080
+
+spring.datasource.url=jdbc:mysql://localhost:3306/customer_management_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true
+spring.datasource.username=root
+spring.datasource.password=root
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.jdbc.batch_size=50
+spring.jpa.properties.hibernate.order_inserts=true
+
+# Logging
+logging.level.org.hibernate.SQL=INFO
+logging.level.com.mit.cms=INFO

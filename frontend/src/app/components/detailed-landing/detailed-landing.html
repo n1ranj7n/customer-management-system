@@ -1,0 +1,75 @@
+<section class="page">
+  <div class="hero">
+    <div class="hero-text">
+      <span class="hero-eyebrow">Detailed Customer Model</span>
+      <h1 class="hero-title">Multi-table customer ledger</h1>
+      <p class="hero-sub">
+        Browse and manage the lab's normalized customer model — details, names,
+        addresses, IDs, proofs and contact records, all linked by
+        <span class="mono">customer_number</span>.
+      </p>
+    </div>
+
+    <div class="hero-action">
+      <button class="btn btn-primary btn-lg" (click)="generate500()" [disabled]="generating()">
+        @if (generating()) { Generating… } @else { ⚡ Generate 500 detailed customers }
+      </button>
+      @if (resultMessage()) {
+        <div class="banner banner-success">
+          {{ resultMessage() }} — <a routerLink="/detailed/customers">view list →</a>
+        </div>
+      }
+      @if (errorMessage()) {
+        <div class="banner banner-error">{{ errorMessage() }}</div>
+      }
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-cyan);">👤</span>
+      <span class="hub-title">Customer Details</span>
+      <span class="hub-desc">List, filter, add, edit, delete core customer records.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-purple);">🪪</span>
+      <span class="hub-title">Identifications</span>
+      <span class="hub-desc">Internal &amp; external IDs attached to each customer — viewable in the detail page.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-mint);">📇</span>
+      <span class="hub-title">Names</span>
+      <span class="hub-desc">First / Middle / Last name components per customer.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-cyan);">🏠</span>
+      <span class="hub-title">Addresses</span>
+      <span class="hub-desc">Street / city / state / country / pincode rows per customer.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-purple);">📑</span>
+      <span class="hub-title">Proofs of Identity</span>
+      <span class="hub-desc">AADHAR / Passport / Driving licence with active &amp; expired pills.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+
+    <a class="hub-card" routerLink="/detailed/customers">
+      <span class="hub-icon" style="--c: var(--accent-mint);">📞</span>
+      <span class="hub-title">Contact Information</span>
+      <span class="hub-desc">Email &amp; phone with validity windows — see active vs expired at a glance.</span>
+      <span class="hub-arrow">→</span>
+    </a>
+  </div>
+
+  <p class="hub-tip">
+    Tip — open any customer from the list to manage their related names, addresses, proofs and contacts.
+  </p>
+</section>

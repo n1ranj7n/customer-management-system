@@ -1,0 +1,110 @@
+<section class="page">
+  <div class="form-head">
+    <a class="back-link" routerLink="/detailed/customers">← Back to detailed customers</a>
+    <h1 class="form-title">
+      {{ mode() === 'edit' ? 'Edit Detailed Customer' : 'New Detailed Customer' }}
+      @if (customerNumber()) {
+        <span class="mono-id">#{{ customerNumber() }}</span>
+      }
+    </h1>
+    <p class="form-sub">
+      {{ mode() === 'edit'
+        ? 'Update the core customer record. Required fields are marked.'
+        : 'Add a new customer record. Required fields are marked.' }}
+    </p>
+  </div>
+
+  @if (serverError()) { <div class="banner banner-error">{{ serverError() }}</div> }
+
+  @if (loading()) {
+    <div class="form-loading">Loading customer…</div>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" formControlName="fullName" placeholder="Full name (3–60 chars)"
+                 [class.invalid]="hasError('fullName')" />
+          @if (hasError('fullName')) { <span class="err">{{ errorMessageFor('fullName') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Email</label>
+          <input type="email" formControlName="email" placeholder="user@example.com"
+                 [class.invalid]="hasError('email')" />
+          @if (hasError('email')) { <span class="err">{{ errorMessageFor('email') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Mobile Number</label>
+          <input type="text" formControlName="mobileNumber" placeholder="+1-555-0100"
+                 [class.invalid]="hasError('mobileNumber')" />
+          @if (hasError('mobileNumber')) { <span class="err">{{ errorMessageFor('mobileNumber') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Gender <span class="req">*</span></label>
+          <select formControlName="gender" [class.invalid]="hasError('gender')">
+            <option value="MALE">MALE</option>
+            <option value="FEMALE">FEMALE</option>
+            <option value="OTHER">OTHER</option>
+          </select>
+          @if (hasError('gender')) { <span class="err">{{ errorMessageFor('gender') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="dob" [class.invalid]="hasError('dob')" />
+          @if (hasError('dob')) { <span class="err">{{ errorMessageFor('dob') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Customer Type <span class="req">*</span></label>
+          <select formControlName="customerType" [class.invalid]="hasError('customerType')">
+            <option value="INDIVIDUAL">INDIVIDUAL</option>
+            <option value="CORPORATE">CORPORATE</option>
+            <option value="GOVERNMENT">GOVERNMENT</option>
+          </select>
+          @if (hasError('customerType')) { <span class="err">{{ errorMessageFor('customerType') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Status <span class="req">*</span></label>
+          <select formControlName="status" [class.invalid]="hasError('status')">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+          @if (hasError('status')) { <span class="err">{{ errorMessageFor('status') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Country of Origin</label>
+          <input type="text" formControlName="countryOfOrigin" placeholder="e.g. India" />
+        </div>
+
+        <div class="field">
+          <label>Preferred Language</label>
+          <select formControlName="preferredLanguage">
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Arabic">Arabic</option>
+            <option value="German">German</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="cancel()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) { Saving… }
+          @else if (mode() === 'edit') { Update Customer }
+          @else { Create Customer }
+        </button>
+      </div>
+    </form>
+  }
+</section>

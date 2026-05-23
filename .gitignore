@@ -1,0 +1,64 @@
+# ===== Java / Maven (backend) =====
+target/
+*.class
+*.jar
+*.war
+*.log
+.mvn/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===== Node / Angular (frontend) =====
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== IDEs =====
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Claude / agent state =====
+.claude
+.claude/
+
+# ===== Python (reports/) =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+reports/output/
+reports/lab10/output/
+reports/lab11/output/
+
+# ===== Secrets (NEVER commit) =====
+# Spring Boot config — the *.example template IS committed; the real
+# file with your password is not.
+backend/src/main/resources/application.properties
+
+# ===== Bundled JDKs (accidentally left in resources/) =====
+# JDK installs do NOT belong inside Spring resources/; if one is there
+# locally for some reason, keep it out of git.
+backend/src/main/resources/oracleJdk-*/
+backend/src/main/resources/openjdk-*/
+backend/src/main/resources/jdk-*/
+backend/src/main/resources/jre-*/
+
+# ===== Misc =====
+*.bak
+*.swp
+.env
+.env.local

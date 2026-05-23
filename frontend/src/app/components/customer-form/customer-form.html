@@ -1,0 +1,107 @@
+<section class="page">
+  <div class="form-head">
+    <a class="back-link" routerLink="/customers">← Back to customers</a>
+    <h1 class="form-title">
+      {{ mode() === 'edit' ? 'Edit Customer' : 'New Customer' }}
+      @if (customerId()) {
+        <span class="mono-id">#{{ customerId() }}</span>
+      }
+    </h1>
+    <p class="form-sub">
+      {{ mode() === 'edit'
+        ? 'Update the record below. Required fields are marked.'
+        : 'Add a new customer record to the ledger. Required fields are marked.' }}
+    </p>
+  </div>
+
+  @if (serverError()) {
+    <div class="banner banner-error">{{ serverError() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="form-loading">Loading customer…</div>
+  } @else {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-grid">
+        <div class="field span-2">
+          <label>Name <span class="req">*</span></label>
+          <input type="text" formControlName="name" placeholder="Full name (3–60 chars)"
+                 [class.invalid]="hasError('name')" />
+          @if (hasError('name')) { <span class="err">{{ errorMessageFor('name') }}</span> }
+        </div>
+
+        <div class="field span-2">
+          <label>Email <span class="req">*</span></label>
+          <input type="email" formControlName="email" placeholder="user@example.com"
+                 [class.invalid]="hasError('email')" />
+          @if (hasError('email')) { <span class="err">{{ errorMessageFor('email') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Phone</label>
+          <input type="text" formControlName="phone" placeholder="+1-555-0100"
+                 [class.invalid]="hasError('phone')" />
+          @if (hasError('phone')) { <span class="err">{{ errorMessageFor('phone') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Date of Birth</label>
+          <input type="date" formControlName="dob"
+                 [class.invalid]="hasError('dob')" />
+          @if (hasError('dob')) { <span class="err">{{ errorMessageFor('dob') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Country</label>
+          <input type="text" formControlName="country" placeholder="e.g. United Arab Emirates"
+                 [class.invalid]="hasError('country')" />
+          @if (hasError('country')) { <span class="err">{{ errorMessageFor('country') }}</span> }
+        </div>
+
+        <div class="field">
+          <label>Customer Type</label>
+          <select formControlName="customerType">
+            <option value="INDIVIDUAL">INDIVIDUAL</option>
+            <option value="CORPORATE">CORPORATE</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Preferred Language</label>
+          <select formControlName="preferredLanguage">
+            <option value="English">English</option>
+            <option value="Spanish">Spanish</option>
+            <option value="French">French</option>
+            <option value="German">German</option>
+            <option value="Italian">Italian</option>
+            <option value="Mandarin">Mandarin</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Arabic">Arabic</option>
+            <option value="Portuguese">Portuguese</option>
+            <option value="Japanese">Japanese</option>
+            <option value="Russian">Russian</option>
+            <option value="Korean">Korean</option>
+            <option value="Swedish">Swedish</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select formControlName="status">
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" (click)="cancel()" [disabled]="saving()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          @if (saving()) { Saving… }
+          @else if (mode() === 'edit') { Update Customer }
+          @else { Create Customer }
+        </button>
+      </div>
+    </form>
+  }
+</section>

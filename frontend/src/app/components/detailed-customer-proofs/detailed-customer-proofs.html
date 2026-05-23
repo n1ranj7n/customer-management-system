@@ -1,0 +1,79 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/detailed/customers', customerNumber()]">← Back to customer</a>
+  <h1 class="page-title">📑 Proofs of Identity</h1>
+  <p class="page-sub">
+    Proof documents for customer
+    <span class="mono">#{{ customerNumber() }}</span>.
+    Expired proofs are flagged in red; lifetime IDs (e.g. AADHAR) are shown in purple.
+  </p>
+
+  @if (errorMsg())   { <div class="banner banner-error">{{ errorMsg() }}</div> }
+  @if (successMsg()) { <div class="banner banner-success">{{ successMsg() }}</div> }
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Existing Proofs of Identity</span>
+      @if (loading()) { <span class="loading-pill">Loading…</span> }
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Type</th><th>Value</th><th>Start</th><th>End</th><th>Status</th><th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of rows(); track p.id) {
+          <tr>
+            <td><span class="component-pill proof">{{ p.proofType }}</span></td>
+            <td class="mono">{{ p.proofValue }}</td>
+            <td class="mono dim">{{ formatDate(p.startDate) }}</td>
+            <td class="mono dim">{{ formatDate(p.endDate) }}</td>
+            <td>
+              @if (isLifetime(p)) {
+                <span class="status-pill lifetime">LIFETIME</span>
+              } @else if (isExpired(p)) {
+                <span class="status-pill expired">EXPIRED</span>
+              } @else {
+                <span class="status-pill active">ACTIVE</span>
+              }
+            </td>
+            <td class="col-actions">
+              <button class="icon-btn delete" (click)="remove(p)" title="Delete">✕</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">No proofs yet — add one below.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="inline-add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <h3 class="add-title">Add proof of identity</h3>
+    <div class="add-grid">
+      <div class="field">
+        <label>Type</label>
+        <select formControlName="proofType">
+          <option value="AADHAR">AADHAR</option>
+          <option value="PASSPORT">PASSPORT</option>
+          <option value="DRIVING_LICENSE">DRIVING_LICENSE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" formControlName="proofValue" placeholder="e.g. P1234567" />
+      </div>
+      <div class="field">
+        <label>Start Date</label>
+        <input type="date" formControlName="startDate" />
+      </div>
+      <div class="field">
+        <label>End Date <span class="hint">(blank = lifetime if AADHAR)</span></label>
+        <input type="date" formControlName="endDate" />
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        @if (saving()) { Adding… } @else { + Add Proof }
+      </button>
+    </div>
+  </form>
+</section>

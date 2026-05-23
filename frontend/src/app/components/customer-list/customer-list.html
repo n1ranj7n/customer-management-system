@@ -1,0 +1,169 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-sub">
+        Manage customer records — fintech-grade. <strong>{{ totalItems() }}</strong> total.
+      </p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary" (click)="generate500()" [disabled]="generating()">
+        @if (generating()) { Generating… } @else { ⚡ Generate 500 }
+      </button>
+      <a class="btn btn-primary" routerLink="/customers/new">+ New Customer</a>
+    </div>
+  </div>
+
+  @if (errorMsg()) {
+    <div class="banner banner-error">{{ errorMsg() }}</div>
+  }
+  @if (successMsg()) {
+    <div class="banner banner-success">{{ successMsg() }}</div>
+  }
+
+  <div class="filter-bar">
+    <div class="filter-grid">
+      <div class="field">
+        <label>Search by name</label>
+        <input
+          type="text"
+          placeholder="e.g. Aisha"
+          [(ngModel)]="filterName"
+          (keyup.enter)="applyFilters()" />
+      </div>
+
+      <div class="field">
+        <label>Country</label>
+        <input
+          type="text"
+          placeholder="e.g. France"
+          [(ngModel)]="filterCountry"
+          (keyup.enter)="applyFilters()" />
+      </div>
+
+      <div class="field">
+        <label>Status</label>
+        <select [(ngModel)]="filterStatus">
+          <option value="">All</option>
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="INACTIVE">INACTIVE</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Type</label>
+        <select [(ngModel)]="filterType">
+          <option value="">All</option>
+          <option value="INDIVIDUAL">INDIVIDUAL</option>
+          <option value="CORPORATE">CORPORATE</option>
+        </select>
+      </div>
+
+      <div class="filter-buttons">
+        <button class="btn btn-primary" (click)="applyFilters()">Apply</button>
+        <button class="btn btn-ghost" (click)="clearFilters()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-left">
+        <span class="card-title">Customer Ledger</span>
+        @if (loading()) { <span class="loading-pill">Loading…</span> }
+      </div>
+      <div class="card-head-right">
+        <label class="page-size-label">Rows
+          <select [ngModel]="pageSize()" (ngModelChange)="changePageSize($event)">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+            <option [ngValue]="100">100</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('id')">
+              ID
+              @if (sortBy === 'id') { <span class="sort-arrow">{{ direction === 'asc' ? '▲' : '▼' }}</span> }
+            </th>
+            <th class="sortable" (click)="toggleSort('name')">
+              Name
+              @if (sortBy === 'name') { <span class="sort-arrow">{{ direction === 'asc' ? '▲' : '▼' }}</span> }
+            </th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Country</th>
+            <th>Type</th>
+            <th>Language</th>
+            <th>DOB</th>
+            <th>Status</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of customers(); track c.id) {
+            <tr>
+              <td class="mono">{{ formatId(c.id) }}</td>
+              <td class="cell-name">{{ c.name }}</td>
+              <td class="cell-email">{{ c.email }}</td>
+              <td class="mono dim">{{ c.phone || '—' }}</td>
+              <td>{{ c.country || '—' }}</td>
+              <td>
+                <span class="type-pill" [class.type-corp]="c.customerType === 'CORPORATE'">
+                  {{ c.customerType || '—' }}
+                </span>
+              </td>
+              <td class="dim">{{ c.preferredLanguage || '—' }}</td>
+              <td class="mono dim">{{ formatDate(c.dob) }}</td>
+              <td>
+                <span class="status-pill"
+                      [class.active]="c.status === 'ACTIVE'"
+                      [class.inactive]="c.status === 'INACTIVE'">
+                  {{ c.status || '—' }}
+                </span>
+              </td>
+              <td class="col-actions">
+                <button class="icon-btn edit" (click)="editCustomer(c.id)" title="Edit">✎</button>
+                <button class="icon-btn delete" (click)="deleteCustomer(c)" title="Delete">✕</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="10" class="empty-row">
+                @if (loading()) {
+                  Loading customers…
+                } @else {
+                  No customers found. Try <a routerLink="/customers/new">creating one</a> or hit <strong>Generate 500</strong>.
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <div class="pagination-info">
+        Page <strong>{{ currentPage() + 1 }}</strong> of <strong>{{ totalPages() || 1 }}</strong>
+        · {{ totalItems() }} items
+      </div>
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="goTo(0)" [disabled]="currentPage() === 0">«</button>
+        <button class="page-btn" (click)="prev()" [disabled]="currentPage() === 0">‹ Prev</button>
+        @for (p of pageNumbers(); track p) {
+          <button class="page-btn"
+                  [class.active]="p === currentPage()"
+                  (click)="goTo(p)">{{ p + 1 }}</button>
+        }
+        <button class="page-btn" (click)="next()" [disabled]="currentPage() >= totalPages() - 1">Next ›</button>
+        <button class="page-btn" (click)="goTo(totalPages() - 1)" [disabled]="currentPage() >= totalPages() - 1">»</button>
+      </div>
+    </div>
+  </div>
+</section>

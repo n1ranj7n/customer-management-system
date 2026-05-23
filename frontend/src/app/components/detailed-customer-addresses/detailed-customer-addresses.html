@@ -1,0 +1,60 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/detailed/customers', customerNumber()]">← Back to customer</a>
+  <h1 class="page-title">🏠 Customer Addresses</h1>
+  <p class="page-sub">
+    Address components for customer
+    <span class="mono">#{{ customerNumber() }}</span>.
+    Use one row per component (street / city / state / country / pincode).
+  </p>
+
+  @if (errorMsg())   { <div class="banner banner-error">{{ errorMsg() }}</div> }
+  @if (successMsg()) { <div class="banner banner-success">{{ successMsg() }}</div> }
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Existing Address Components</span>
+      @if (loading()) { <span class="loading-pill">Loading…</span> }
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Component</th><th>Value</th><th class="col-actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (a of rows(); track a.id) {
+          <tr>
+            <td><span class="component-pill addr">{{ a.addressComponentType }}</span></td>
+            <td>{{ a.addressValue }}</td>
+            <td class="col-actions">
+              <button class="icon-btn delete" (click)="remove(a)" title="Delete">✕</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="empty">No address components yet — add one below.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="inline-add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <h3 class="add-title">Add address component</h3>
+    <div class="add-grid">
+      <div class="field">
+        <label>Component Type</label>
+        <select formControlName="addressComponentType">
+          <option value="FIRST_LINE">FIRST_LINE</option>
+          <option value="CITY">CITY</option>
+          <option value="STATE">STATE</option>
+          <option value="COUNTRY">COUNTRY</option>
+          <option value="PINCODE">PINCODE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" formControlName="addressValue" placeholder="e.g. 12 MG Road" />
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        @if (saving()) { Adding… } @else { + Add Address }
+      </button>
+    </div>
+  </form>
+</section>

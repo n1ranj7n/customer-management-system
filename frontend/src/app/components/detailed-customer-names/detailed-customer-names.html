@@ -1,0 +1,58 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/detailed/customers', customerNumber()]">← Back to customer</a>
+  <h1 class="page-title">📇 Customer Names</h1>
+  <p class="page-sub">
+    Name components for customer
+    <span class="mono">#{{ customerNumber() }}</span> —
+    composed values must match <code>customer_details.full_name</code>.
+  </p>
+
+  @if (errorMsg())   { <div class="banner banner-error">{{ errorMsg() }}</div> }
+  @if (successMsg()) { <div class="banner banner-success">{{ successMsg() }}</div> }
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Existing Name Components</span>
+      @if (loading()) { <span class="loading-pill">Loading…</span> }
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Component</th><th>Value</th><th class="col-actions">Actions</th></tr>
+      </thead>
+      <tbody>
+        @for (n of rows(); track n.id) {
+          <tr>
+            <td><span class="component-pill">{{ n.nameComponentType }}</span></td>
+            <td class="cell-bold">{{ n.nameValue }}</td>
+            <td class="col-actions">
+              <button class="icon-btn delete" (click)="remove(n)" title="Delete">✕</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="empty">No name components yet — add one below.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="inline-add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <h3 class="add-title">Add name component</h3>
+    <div class="add-grid">
+      <div class="field">
+        <label>Component Type</label>
+        <select formControlName="nameComponentType">
+          <option value="FIRST_NAME">FIRST_NAME</option>
+          <option value="MIDDLE_NAME">MIDDLE_NAME</option>
+          <option value="LAST_NAME">LAST_NAME</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" formControlName="nameValue" placeholder="e.g. Priya" />
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        @if (saving()) { Adding… } @else { + Add Name }
+      </button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,78 @@
+<section class="page">
+  <a class="back-link" [routerLink]="['/detailed/customers', customerNumber()]">← Back to customer</a>
+  <h1 class="page-title">📞 Contact Information</h1>
+  <p class="page-sub">
+    Email &amp; phone records for customer
+    <span class="mono">#{{ customerNumber() }}</span>.
+    <span class="count-chip count-active">{{ activeCount() }} active</span>
+    <span class="count-chip count-expired">{{ expiredCount() }} expired</span>
+  </p>
+
+  @if (errorMsg())   { <div class="banner banner-error">{{ errorMsg() }}</div> }
+  @if (successMsg()) { <div class="banner banner-success">{{ successMsg() }}</div> }
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">Existing Contact Records</span>
+      @if (loading()) { <span class="loading-pill">Loading…</span> }
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Type</th><th>Value</th><th>Start</th><th>End</th><th>Status</th><th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr [class.is-expired]="isExpired(c)">
+            <td><span class="component-pill contact">{{ c.contactType }}</span></td>
+            <td>{{ c.contactValue }}</td>
+            <td class="mono dim">{{ formatDate(c.startDate) }}</td>
+            <td class="mono dim">{{ formatDate(c.endDate) }}</td>
+            <td>
+              @if (isExpired(c)) {
+                <span class="status-pill expired">EXPIRED</span>
+              } @else {
+                <span class="status-pill active">ACTIVE</span>
+              }
+            </td>
+            <td class="col-actions">
+              <button class="icon-btn delete" (click)="remove(c)" title="Delete">✕</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">No contact records yet — add one below.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form class="inline-add" [formGroup]="form" (ngSubmit)="add()" novalidate>
+    <h3 class="add-title">Add contact record</h3>
+    <div class="add-grid">
+      <div class="field">
+        <label>Type</label>
+        <select formControlName="contactType">
+          <option value="EMAIL">EMAIL</option>
+          <option value="PHONE">PHONE</option>
+          <option value="MOBILE">MOBILE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" formControlName="contactValue" placeholder="e.g. user&#64;example.com" />
+      </div>
+      <div class="field">
+        <label>Start Date</label>
+        <input type="date" formControlName="startDate" />
+      </div>
+      <div class="field">
+        <label>End Date</label>
+        <input type="date" formControlName="endDate" />
+      </div>
+      <button class="btn btn-primary" type="submit" [disabled]="saving()">
+        @if (saving()) { Adding… } @else { + Add Contact }
+      </button>
+    </div>
+  </form>
+</section>

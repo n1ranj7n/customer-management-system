@@ -1,0 +1,212 @@
+<section class="page">
+  <div class="view-head">
+    <a class="back-link" routerLink="/detailed/customers">← Back to list</a>
+
+    @if (customer(); as c) {
+      <div class="head-row">
+        <div>
+          <span class="mono-id">{{ formatNumber(c.customerNumber) }}</span>
+          <h1 class="view-title">{{ c.fullName }}</h1>
+          <div class="head-meta">
+            <span class="type-pill" [class.type-corp]="c.customerType === 'CORPORATE'">{{ c.customerType || '—' }}</span>
+            <span class="gender-pill" [class.male]="c.gender === 'MALE'" [class.female]="c.gender === 'FEMALE'">{{ c.gender || '—' }}</span>
+            <span class="status-pill"
+                  [class.active]="c.status === 'ACTIVE'"
+                  [class.inactive]="c.status === 'INACTIVE'">{{ c.status || '—' }}</span>
+            <span class="meta-chip">🌍 {{ c.countryOfOrigin || '—' }}</span>
+            <span class="meta-chip">🗣 {{ c.preferredLanguage || '—' }}</span>
+          </div>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-ghost" (click)="edit()">✎ Edit</button>
+          <button class="btn btn-danger" (click)="delete()">✕ Delete</button>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (errorMsg()) { <div class="banner banner-error">{{ errorMsg() }}</div> }
+
+  @if (loading() && !customer()) {
+    <div class="placeholder">Loading customer…</div>
+  } @else if (customer(); as c) {
+    <!-- Coherence summary card -->
+    <div class="coherence-card">
+      <div class="coherence-item">
+        <span class="ck-label">Composed name (from CustomerName)</span>
+        <span class="ck-value mono">{{ composedFullName() || '—' }}</span>
+      </div>
+      <div class="coherence-item">
+        <span class="ck-label">CustomerDetails.fullName</span>
+        <span class="ck-value mono">{{ c.fullName }}</span>
+      </div>
+      <div class="coherence-item">
+        <span class="ck-label">Address country / Country of origin</span>
+        <span class="ck-value mono">{{ addressCountry() || '—' }} / {{ c.countryOfOrigin || '—' }}</span>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <div class="ov-card">
+        <span class="ov-label">Email</span>
+        <span class="ov-value">{{ c.email || '—' }}</span>
+      </div>
+      <div class="ov-card">
+        <span class="ov-label">Mobile</span>
+        <span class="ov-value mono">{{ c.mobileNumber || '—' }}</span>
+      </div>
+      <div class="ov-card">
+        <span class="ov-label">Date of Birth</span>
+        <span class="ov-value mono">{{ formatDate(c.dob) }}</span>
+      </div>
+      <div class="ov-card">
+        <span class="ov-label">Created</span>
+        <span class="ov-value mono">{{ formatDate(c.createdAt) }}</span>
+      </div>
+    </div>
+
+    <!-- ============ Names ============ -->
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">📇 Names</h2>
+        <a class="section-link" [routerLink]="['/detailed/customers', c.customerNumber, 'names']">Manage names →</a>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Component</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            @for (n of names(); track n.id) {
+              <tr>
+                <td><span class="component-pill">{{ n.nameComponentType }}</span></td>
+                <td class="cell-bold">{{ n.nameValue }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="empty">No name components.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ Addresses ============ -->
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">🏠 Addresses</h2>
+        <a class="section-link" [routerLink]="['/detailed/customers', c.customerNumber, 'addresses']">Manage addresses →</a>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Component</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            @for (a of addresses(); track a.id) {
+              <tr>
+                <td><span class="component-pill addr">{{ a.addressComponentType }}</span></td>
+                <td>{{ a.addressValue }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="empty">No address components.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ Proofs ============ -->
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">📑 Proofs of Identity</h2>
+        <a class="section-link" [routerLink]="['/detailed/customers', c.customerNumber, 'proofs']">Manage proofs →</a>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Type</th><th>Value</th><th>Start</th><th>End</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (p of proofs(); track p.id) {
+              <tr>
+                <td><span class="component-pill proof">{{ p.proofType }}</span></td>
+                <td class="mono">{{ p.proofValue }}</td>
+                <td class="mono dim">{{ formatDate(p.startDate) }}</td>
+                <td class="mono dim">{{ formatDate(p.endDate) }}</td>
+                <td>
+                  @if (isLifetime(p)) {
+                    <span class="status-pill lifetime">LIFETIME</span>
+                  } @else if (isProofExpired(p)) {
+                    <span class="status-pill expired">EXPIRED</span>
+                  } @else {
+                    <span class="status-pill active">ACTIVE</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty">No proofs of identity.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ Contacts ============ -->
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">📞 Contact Information</h2>
+        <a class="section-link" [routerLink]="['/detailed/customers', c.customerNumber, 'contacts']">Manage contacts →</a>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Type</th><th>Value</th><th>Start</th><th>End</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (ct of contacts(); track ct.id) {
+              <tr>
+                <td><span class="component-pill contact">{{ ct.contactType }}</span></td>
+                <td>{{ ct.contactValue }}</td>
+                <td class="mono dim">{{ formatDate(ct.startDate) }}</td>
+                <td class="mono dim">{{ formatDate(ct.endDate) }}</td>
+                <td>
+                  @if (isContactExpired(ct)) {
+                    <span class="status-pill expired">EXPIRED</span>
+                  } @else {
+                    <span class="status-pill active">ACTIVE</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="empty">No contact information.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ Identifications ============ -->
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">🪪 Identifications</h2>
+      </div>
+      <div class="card">
+        <table class="data-table">
+          <thead>
+            <tr><th>Type</th><th>Item</th></tr>
+          </thead>
+          <tbody>
+            @for (id of ids(); track id.id) {
+              <tr>
+                <td><span class="component-pill ident">{{ id.identificationType }}</span></td>
+                <td class="mono">{{ id.identificationItem }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="2" class="empty">No identifications.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,20 @@
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark">◈</span>
+    <span class="brand-name">MIT Fintech&nbsp;Lab</span>
+    <span class="brand-divider"></span>
+    <span class="brand-sub">Customer Management</span>
+  </div>
+
+  <nav class="app-nav">
+    <a routerLink="/customers" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Customers</a>
+    <a routerLink="/customers/new" routerLinkActive="active">+ New Customer</a>
+    <span class="nav-divider"></span>
+    <a routerLink="/detailed" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Detailed</a>
+    <a routerLink="/detailed/customers" routerLinkActive="active">Detailed Customers</a>
+  </nav>
+
+  <div class="status-chip">
+    <span class="dot"></span> Live
+  </div>
+</header>
